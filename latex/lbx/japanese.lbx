@@ -117,6 +117,7 @@
       {\bibstring{japanese-andothers}}
       {}}
 
+  \renewcommand\bibdatesep{\slash}
   \def\blxja@removeunitpunct{%
     \iffieldequalstr{langid}{japanese}
                     {\global\togglefalse{blx@insert}}
@@ -150,6 +151,8 @@
   \replacefieldformat
       [article,inbook,incollection,inproceedings,patent,thesis,unpublished]
       {title}{iffieldisCJK}{\mkbibcbrackets{#1}}%
+  \savefieldformat{urldate}%
+  \replacefieldformat{urldate}{iflangidisjapanese}{（\bibstring{urlseen}#1）}%
   \printfieldhook{title}{\blxja@removeunitpunct}%
   \printfieldhook{volume}{\blxja@removeunitpunct}%
 
@@ -423,6 +426,19 @@
   japanese-editor	 = {{編}{編}},
   japanese-editors	 = {{編}{編}},
   japanese-name-delimiter = {{\addcomma}{\addcomma}},
+  urlseen = {{閲覧日：}{閲覧日：}},
+  january          = {{1月}{1月}},
+  february         = {{2月}{2月}},
+  march            = {{3月}{3月}},
+  april            = {{4月}{4月}},
+  may              = {{5月}{5月}},
+  june             = {{6月}{6月}},
+  july             = {{7月}{7月}},
+  august           = {{8月}{8月}},
+  september        = {{9月}{9月}},
+  october          = {{10月}{10月}},
+  november         = {{11月}{11月}},
+  december         = {{12月}{12月}}
 }
 
 \ifbool{blxja@yearsuffix}{%
