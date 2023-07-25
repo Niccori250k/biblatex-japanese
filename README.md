@@ -17,6 +17,5 @@ the 2-clause BSD license (see LICENSE).
 Contact
 -------
 
-Issues and pull requests via [Github](https://github.com/kmaed/biblatex-japanese) are welcome.
+Issues and pull requests via [Github](https://github.com/Niccori250k/biblatex-japanese) are welcome.
 
-Kazuki Maeda "kmaeda at kmaeda.net"
