@@ -2,7 +2,13 @@
 % biblatex-japanese.sty
 %
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{biblatex-japanese}[2018/02/15 Japanese language support for biblatex]
+\ProvidesPackage{biblatex-japanese}[2026/12/23 Japanese language support for biblatex]
+
+\ifdefined\directlua\else
+  \PackageWarningNoLine{biblatex-japanese}{%
+    This package targets LuaLaTeX with Biber.\MessageBreak
+    pLaTeX/upLaTeX or other engines may not work as expected}%
+\fi
 
 \RequirePackage{etoolbox}
 \RequirePackage{xkeyval}
@@ -21,19 +27,36 @@
 \DeclareOptionsToChicago{authordate,notes,authordate-trad,authordate15,notes15,footmarkoff}
 \DeclareBoolOption{yearsuffix}
 \DeclareBoolOption{nameorder}
+\DeclareBoolOption[false]{jafirst}
+\DeclareBoolOption[false]{jalocation}
+\DeclareStringOption[，]{comma}
+\DeclareStringOption[。]{period}
+\DeclareStringOption[：]{colon}
+\DeclareStringOption[・]{namedelim}
+\DeclareBoolOption[true]{singleurl}
 \DeclareDefaultOption{%
   \key@ifundefined{blxja}{\CurrentOptionKey}
                   {\expandafter\PassOptionsToPackage\expandafter{\CurrentOption}{biblatex}}%
                   {}}
-\ProcessKeyvalOptions*
-\DeclareOption*{}
 
 \PassOptionsToPackage{%
-  language=japanese,
-  sortlocale=japanese,
-  bibencoding=utf8,texencoding=utf8, % for platex and uplatex
+  backend=biber,
+  sortlocale=ja,
+  sorting=nyt,
+  isbn=false,
 }{biblatex}
+\@ifpackageloaded{babel}{%
+  \PassOptionsToPackage{language=auto,autolang=other*,langhook=extras}{biblatex}%
+}{%
+  \@ifpackageloaded{polyglossia}{%
+    \PassOptionsToPackage{language=auto,autolang=other*,langhook=extras}{biblatex}%
+  }{%
+    \PassOptionsToPackage{language=japanese}{biblatex}%
+  }%
+}
 
+\ProcessKeyvalOptions*
+\DeclareOption*{}
 \ProcessOptions*
 
 \ifbool{blxja@chicago}{%
@@ -47,5 +70,80 @@
 \ifundef{\blxja@macrosdefined}
         {\input{biblatex-japanese.def}}
         {}
+
+\DeclareSourcemap{
+  \maps[datatype=bibtex]{
+    % 1. Normalize existing langid (case-insensitive)
+    \map[overwrite=true]{
+      \step[fieldsource=langid, match=\regexp{(?i)^(ja|jpn|japanese|ja-[a-z0-9-]+)$}, replace={japanese}]
+      \step[fieldsource=langid, match=\regexp{(?i)^(en|eng|english|en-[a-z0-9-]+)$}, replace={english}]
+      \step[fieldsource=langid, match=\regexp{(?i)^(fr|fra|fre|french|fr-[a-z0-9-]+)$}, replace={french}]
+      \step[fieldsource=langid, match=\regexp{(?i)^(de|deu|ger|german|ngerman|de-[a-z0-9-]+)$}, replace={ngerman}]
+    }
+    % 2. Fallback from language to langid (do not overwrite existing langid)
+    \map[overwrite=false]{
+      \step[fieldsource=language, match=\regexp{(?i)^(ja|jpn|japanese|ja-[a-z0-9-]+)$}, final]
+      \step[fieldset=langid, fieldvalue={japanese}]
+    }
+    \map[overwrite=false]{
+      \step[fieldsource=language, match=\regexp{(?i)^(en|eng|english|en-[a-z0-9-]+)$}, final]
+      \step[fieldset=langid, fieldvalue={english}]
+    }
+    \map[overwrite=false]{
+      \step[fieldsource=language, match=\regexp{(?i)^(fr|fra|fre|french|fr-[a-z0-9-]+)$}, final]
+      \step[fieldset=langid, fieldvalue={french}]
+    }
+    \map[overwrite=false]{
+      \step[fieldsource=language, match=\regexp{(?i)^(de|deu|ger|german|ngerman|de-[a-z0-9-]+)$}, final]
+      \step[fieldset=langid, fieldvalue={ngerman}]
+    }
+    % 3. Default missing langid to english
+    \map[overwrite=false]{
+      \step[fieldset=langid, fieldvalue={english}]
+    }
+    % 4. Clear language field so language names are not printed
+    \map[overwrite=true]{
+      \step[fieldset=language, null]
+    }
+    % 5. Separate sorting via presort (do not overwrite user presort)
+    \ifbool{blxja@jafirst}{%
+      \map[overwrite=false]{
+        \step[fieldsource=langid, match=\regexp{^japanese$}, final]
+        \step[fieldset=presort, fieldvalue={aa}]
+      }
+      \map[overwrite=false]{
+        \step[fieldset=presort, fieldvalue={mm}]
+      }
+    }{%
+      \map[overwrite=false]{
+        \step[fieldsource=langid, match=\regexp{^japanese$}, final]
+        \step[fieldset=presort, fieldvalue={mm}]
+      }
+      \map[overwrite=false]{
+        \step[fieldset=presort, fieldvalue={aa}]
+      }
+    }
+    % 6. Priority for URL-like fields: eprint (arXiv) > doi > url
+    \ifbool{blxja@singleurl}{%
+      \map[overwrite=true]{
+        \step[fieldsource=eprint, final]
+        \step[fieldset=doi, null]
+        \step[fieldset=url, null]
+      }
+      \map[overwrite=true]{
+        \step[fieldsource=doi, final]
+        \step[fieldset=url, null]
+      }
+    }{}
+    % 7. Omit publication location for Japanese entries by default (Pattern A)
+    \ifbool{blxja@jalocation}{}{%
+      \map[overwrite=true]{
+        \step[fieldsource=langid, match=\regexp{^japanese$}, final]
+        \step[fieldset=location, null]
+        \step[fieldset=address, null]
+      }
+    }
+  }
+}
 
 \endinput

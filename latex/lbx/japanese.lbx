@@ -29,18 +29,25 @@
   \ifundef{\blxja@macrosdefined}
           {\input{biblatex-japanese.def}}
           {}%
-
-  \savecommand{\blx@imc@addcomma}%
-  \replacecommand{\blx@imc@addcomma}{iflangidisjapanese}{\bibfwcomma\ignorespaces}%
-
-  \savecommand{\finalnamdelim}%
+%
+  \savecommand{\abx@comma}%
+  \replacecommand{\abx@comma}{iflangidisjapanese}{\bibfwcomma\ignorespaces}%
+%
+  \savecommand{\abx@colon}%
+  \replacecommand{\abx@colon}{iflangidisjapanese}{\bibfwcolon\ignorespaces}%
+%
+  \ifdefined\ltjsetparameter
+    \ltjsetparameter{alxspmode={"FF0C,3}}%
+  \fi%
+%
+  \savecommand{\finalnamedelim}%
   \replacecommand{\finalnamedelim}{iflangidisjapanese}
     {\bibstring{japanese-name-delimiter}}%
-
+%
   \savecommand{\multinamedelim}%
   \replacecommand{\multinamedelim}{iflangidisjapanese}
     {\bibstring{japanese-name-delimiter}}%
-
+%
   \savecommand{\mkbibdatelong}%
   \replacecommand{\mkbibdatelong}{iflangidisjapanese}{%
     \iffieldundef{#2}
@@ -58,10 +65,13 @@
        {\dateeraprintpre{#1}\stripzeros{\thefield{#1}\bibstring{japanese-yearsuffix}}}}%
   \savecommand{\newunitpunct}%
   \replacecommand{\newunitpunct}{iflangidisjapanese}{\addcomma}%
-
+%
+  \savecommand{\finentrypunct}%
+  \replacecommand{\finentrypunct}{iflangidisjapanese}{\bibfwperiod}%
+%
   \savecommand{\editortypedelim}%
   \replacecommand{\editortypedelim}{iflangidisjapanese}{}%
-
+%
   \savecommand{\blx@begunit}%
   \pretocmd{\blx@begunit}
            {\ifdef{\blxja@hook@print@name}{\csuse{\blxja@hook@print@name}}{}}
@@ -70,7 +80,7 @@
   \apptocmd{\blx@getformat}
            {\blxja@hook@print@getname\blxja@hook@print@name{#2}{#3}{#4}}
            {}{}%
-
+%
   \savebibmacro{bytranslator+others}%
   \replacebibmacro{bytranslator+others}{iflangidisjapanese}{%
     \ifnameundef{translator}
@@ -81,7 +91,7 @@
                   \usebibmacro{bytranslator+othersstrg}%
                   \newunit}%
                 \usebibmacro{withothers}}%
-
+%
   \savebibmacro{bytranslator+othersstrg}%
   \replacebibmacro{bytranslator+othersstrg}{iflangidisjapanese}{%
     \def\abx@tempa{japanese-bytranslator}%
@@ -103,10 +113,10 @@
                      \clearname{afterword}}
                    {}}}%
     \bibstring{\abx@tempa}}%
-
+%
   \savebibmacro{in:}%
   \replacebibmacro{in:}{iflangidisjapanese}{}%
-
+%
   \savebibmacro{name:andothers}%
   \replacebibmacro{name:andothers}{iflangidisjapanese}{%
     \ifboolexpr{%
@@ -115,16 +125,17 @@
       test \ifmorenames
     }
       {\bibstring{japanese-andothers}}
-      {}}
-
-  \renewcommand\bibdatesep{\slash}
+      {}}%
+%
+  \savecommand{\bibdatesep}%
+  \renewcommand\bibdatesep{\slash}%
   \def\blxja@removeunitpunct{%
     \iffieldequalstr{langid}{japanese}
                     {\global\togglefalse{blx@insert}}
-                    {}}
+                    {}}%
   \savefieldformat{booktitle}%
   \replacefieldformat{booktitle}{iffieldisCJK}{\mkbibwcbrackets{#1}}%
-  \printfieldhook{booktitle}{\blxja@removeunitpunct}
+  \printfieldhook{booktitle}{\blxja@removeunitpunct}%
   \savefieldformat{citetitle}%
   \replacefieldformat{citetitle}{iffieldisCJK}{\mkbibwcbrackets{#1}}%
   \savefieldformats
@@ -155,7 +166,7 @@
   \replacefieldformat{urldate}{iflangidisjapanese}{（\bibstring{urlseen}#1）}%
   \printfieldhook{title}{\blxja@removeunitpunct}%
   \printfieldhook{volume}{\blxja@removeunitpunct}%
-
+%
   \savebibmacro{editor+othersstrg}%
   \replacebibmacro{editor+othersstrg}{iflangidisjapanese}{%
     \iffieldundef{editortype}
@@ -197,9 +208,9 @@
             {}}}%
     \ifbibxstring{\abx@tempa}
       {\printtext[editortype]{\bibstring{\abx@tempa}}\abx@tempb}
-      {\usebibmacro{editorstrg}}}
-
-  \savebibmacro{byeditor+others}
+      {\usebibmacro{editorstrg}}}%
+%
+  \savebibmacro{byeditor+others}%
   \replacebibmacro{byeditor+others}{iflangidisjapanese}{%
     \ifnameundef{editor}
       {}
@@ -209,71 +220,18 @@
        \clearname{editor}%
        \newunit}%
     \usebibmacro{byeditorx}%
-    \usebibmacro{bytranslator+others}}
-
+    \usebibmacro{bytranslator+others}}%
+%
   \savefieldformat{chapter}%
   \replacefieldformat{chapter}{iflangidisjapanese}{%
     {#1\bibstring{japanese-chapter}}}%
-
-  \savefieldformat{edition}
+%
+  \savefieldformat{edition}%
   \replacefieldformat{edition}{iflangidisjapanese}{%
     \ifinteger{#1}%
       {#1\bibstring{japanese-edition}}%
       {#1}}%
-
-  \savenameformat{given-family}%
-  \replacenameformat{given-family}{iflangidisjapanese}{%
-    \nameparts{#1}%
-    \usebibmacro{name:japanese-full}%
-                {\namepartfamily}%
-                {\namepartgiven}%
-                {\namepartprefix}%
-                {\namepartsuffix}%
-    \usebibmacro{name:andothers}}%
-
-  \savenameformat{family-given}%
-  \replacenameformat{family-given}{iflangidisjapanese}{%
-    \nameparts{#1}%
-    \usebibmacro{name:japanese-full}%
-                {\namepartfamily}%
-                {\namepartgiven}%
-                {\namepartprefix}%
-                {\namepartsuffix}%
-    \usebibmacro{name:andothers}}%
-
-  \savenameformat{family-given/given-family}%
-  \replacenameformat{family-given/given-family}{iflangidisjapanese}{%
-    \nameparts{#1}%
-    \usebibmacro{name:japanese-full}%
-                {\namepartfamily}%
-                {\namepartgiven}%
-                {\namepartprefix}%
-                {\namepartsuffix}%
-    \usebibmacro{name:andothers}}%
-
-  \savenameformat{labelname}%
-  \replacenameformat{labelname}{iflangidisjapanese}{%
-    \ifcase\value{uniquename}%
-        \usebibmacro{name:japanese-last}%
-                    {\namepartfamily}%
-                    {\namepartgiven}%
-                    {\namepartprefix}%
-                    {\namepartsuffix}%
-    \or
-        \usebibmacro{name:japanese-full}%
-                    {\namepartfamily}%
-                    {\namepartgiven}%
-                    {\namepartprefix}%
-                    {\namepartsuffix}%
-    \or
-        \usebibmacro{name:japanese-full}%
-                    {\namepartfamily}%
-                    {\namepartgiven}%
-                    {\namepartprefix}%
-                    {\namepartsuffix}%
-    \fi
-    \usebibmacro{name:andothers}}%
-
+%
   %% -- for chicago --
   \@ifpackageloaded{biblatex-chicago}{%
     \savecommand{\classicpunct}%
@@ -362,23 +320,26 @@
 \endgroup
 
 \UndeclareBibliographyExtras{%
-  \restorecommand{\blx@imc@addcomma}%
+  \restorecommand{\abx@comma}%
+  \restorecommand{\abx@colon}%
   \restorecommand{\finalnamedelim}%
   \restorecommand{\multinamedelim}%
   \restorecommand{\mkbibdatelong}%
   \restorecommand{\newunitpunct}%
+  \restorecommand{\finentrypunct}%
   \restorecommand{\editortypedelim}%
-
+%
   \restorecommand{\blx@begunit}%
   \restorecommand{\blx@getformat}%
-
+  \restorecommand{\bibdatesep}%
+%
   \restorebibmacro{bytranslator+others}%
   \restorebibmacro{bytranslator+othersstrg}%
   \restorebibmacro{in:}%
   \restorebibmacro{name:andothers}%
   \restorebibmacro{editor+othersstrg}%
-  \restorebibmacro{byeditor+others}
-
+  \restorebibmacro{byeditor+others}%
+%
   \restorefieldformat{booktitle}%
   \restorefieldformat{citetitle}%
   \restorefieldformats
@@ -392,14 +353,10 @@
   \restorefieldformats
       [article,inbook,incollection,inproceedings,patent,thesis,unpublished]
       {title}%
-  \restorefieldformat{chapter}
-  \restorefieldformat{edition}
-
-  \restorenameformat{given-family}%
-  \restorenameformat{family-given}%
-  \restorenameformat{family-given/given-family}%
-  \restorenameformat{labelname}%
-
+  \restorefieldformat{chapter}%
+  \restorefieldformat{edition}%
+  \restorefieldformat{urldate}%
+%
   %% -- for chicago --
   \@ifpackageloaded{biblatex-chicago}{%
     \restorecommand{\classicpunct}%
@@ -425,7 +382,7 @@
   japanese-andothers     = {{他}{他}},
   japanese-editor	 = {{編}{編}},
   japanese-editors	 = {{編}{編}},
-  japanese-name-delimiter = {{\addcomma}{\addcomma}},
+  japanese-name-delimiter = {{\bibjanamedelim}{\bibjanamedelim}},
   urlseen = {{閲覧日：}{閲覧日：}},
   january          = {{1月}{1月}},
   february         = {{2月}{2月}},

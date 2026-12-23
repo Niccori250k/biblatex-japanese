@@ -145,17 +145,17 @@
                 {\csuse{blxja@replace@abx@\detokenize{#1}@rulecode}}
                 {\csuse{blxja@replace@abx@\detokenize{#1}@rulename}}}
   \csdef{blxja@replace@abx@\detokenize{#1}@rulename}{%
-    \etb@dbg@trce#3
+    \etb@dbg@trce#3%
     \begingroup
     \@makeother\#%
     \csuse{blxja@replace@abx@\detokenize{#1}@args@}
-          {\csuse{blxja@replace@abx@\detokenize{#1}@rn@args}}}
+          {\csuse{blxja@replace@abx@\detokenize{#1}@rn@args}}}%
   \csdef{blxja@replace@abx@\detokenize{#1}@rulecode}{%
     \etb@dbg@trce{#3*}%
     \begingroup
     \@makeother\#%
     \csuse{blxja@replace@abx@\detokenize{#1}@args@}
-          {\csuse{blxja@replace@abx@\detokenize{#1}@rc@args}}}
+          {\csuse{blxja@replace@abx@\detokenize{#1}@rc@args}}}%
   % execute <cs> for all <entry type, ...>
   % {<cs>}[<entry type, ...>]{<format>}{<replace rule name/code>}{<code>}
   \expandafter\DeclareDocumentCommand\expandafter
@@ -238,37 +238,27 @@
 \blxja@def@printhook{\printfieldhook}{ffd}
 
 %% --- Bibmacros for Japanese ---
-\newbibmacro*{name:japanese-full}[4]{% test: now only remove spaces
+% Argument order: {#1=family}{#2=given}{#3=prefix}{#4=suffix}
+\newbibmacro*{name:japanese-full}[4]{%
   \ifbool{blxja@nameorder}%
-    {\usebibmacro{name:delim}{#3#1#2}%
-     \usebibmacro{name:hook}{#3#1#2}%
-     \ifdefvoid{#1}{}{\mkbibnamegiven{#1}\isdot}%
-     \ifdefvoid{#3}{}{%
-       \mkbibnameprefix{#3}\isdot}%
-     \ifdefvoid{#2}{}{\ifCJKstr{#2}{}{\bibfwcomma}}% For name like "R. J. バロー"
-     \mkbibnamefamily{#2}\isdot}%
     {\usebibmacro{name:delim}{#2#3#1}%
      \usebibmacro{name:hook}{#2#3#1}%
      \ifdefvoid{#2}{}{\mkbibnamegiven{#2}\isdot}%
      \ifdefvoid{#3}{}{%
        \mkbibnameprefix{#3}\isdot}%
+     \ifdefvoid{#1}{}{\ifCJKstr{#1}{}{\bibfwcomma}}% For name like "R. J. バロー"
      \mkbibnamefamily{#1}\isdot}%
+    {\usebibmacro{name:delim}{#1#3#2}%
+     \usebibmacro{name:hook}{#1#3#2}%
+     \ifdefvoid{#1}{}{\mkbibnamefamily{#1}\isdot}%
+     \ifdefvoid{#3}{}{%
+       \mkbibnameprefix{#3}\isdot}%
+     \ifdefvoid{#2}{}{\ifCJKstr{#2}{}{\bibfwcomma}}%
+     \mkbibnamegiven{#2}\isdot}%
      \ifdefvoid{#4}{}{\bibnamedelimd\mkbibnameaffix{#4}\isdot}}%
 
-\newbibmacro*{name:japanese-last}[4]{% test
+\newbibmacro*{name:japanese-last}[4]{%
   \ifbool{blxja@nameorder}
-    {\ifuseprefix
-       {\usebibmacro{name:delim}{#1}%
-        \usebibmacro{name:hook}{#1}%
-        \ifdefvoid{#1}
-          {}
-          {\ifcapital
-             {\mkbibnameprefix{\MakeCapital{#1}}\isdot}
-             {\mkbibnameprefix{#1}\isdot}%
-           \ifprefchar{}{\bibnamedelimc}}}
-       {\usebibmacro{name:delim}{#1}%
-        \usebibmacro{name:hook}{#1}}%
-       \mkbibnamefamily{#1}\isdot}
     {\ifuseprefix
        {\usebibmacro{name:delim}{#2}%
         \usebibmacro{name:hook}{#2}%
@@ -280,7 +270,19 @@
            \ifprefchar{}{\bibnamedelimc}}}
        {\usebibmacro{name:delim}{#2}%
         \usebibmacro{name:hook}{#2}}%
-       \mkbibnamefamily{#2}\isdot}}%
+       \mkbibnamegiven{#2}\isdot}
+    {\ifuseprefix
+       {\usebibmacro{name:delim}{#1}%
+        \usebibmacro{name:hook}{#1}%
+        \ifdefvoid{#1}
+          {}
+          {\ifcapital
+             {\mkbibnameprefix{\MakeCapital{#1}}\isdot}
+             {\mkbibnameprefix{#1}\isdot}%
+           \ifprefchar{}{\bibnamedelimc}}}
+       {\usebibmacro{name:delim}{#1}%
+        \usebibmacro{name:hook}{#1}}%
+       \mkbibnamefamily{#1}\isdot}}%
 
 %% --- Punctuations ---
 \newrobustcmd*{\bibopencbracket}{「}  % U+300C LEFT CORNER BRACKET
@@ -289,8 +291,150 @@
 \newrobustcmd*{\bibclosewcbracket}{』} % U+300F RIGHT WHITE CORNER BRACKET
 \newrobustcmd*{\bibopenfwparen}{（} % U+FF08 FULLWIDTH LEFT PARENTHESIS
 \newrobustcmd*{\bibclosefwparen}{）} % U+FF09 FULLWIDTH RIGHT PARENTHESIS
-\newrobustcmd*{\bibfwcomma}{，}      % U+FF0C FULLWIDTH COMMA
-\newrobustcmd*{\bibfwperiod}{．}     % U+FF0E FULLWIDTH FULL STOP
+\newrobustcmd*{\bibfwcomma}{\ifdef{\blxja@comma}{\blxja@comma}{，}}
+\newrobustcmd*{\bibfwperiod}{\ifdef{\blxja@period}{\blxja@period}{。}}
+\newrobustcmd*{\bibfwcolon}{\ifdef{\blxja@colon}{\blxja@colon}{：}}
+\newrobustcmd*{\bibjanamedelim}{\ifdef{\blxja@namedelim}{\blxja@namedelim}{・}}
+
+%% --- Default label separation ---
+\ifdefined\zw
+  \setlength{\biblabelsep}{0.5\zw}%
+\else
+  \setlength{\biblabelsep}{0.5em}%
+\fi
+
+%% --- Global per-name CJK handling (works even in non-Japanese entries like translators) ---
+\DeclareNameFormat{given-family}{%
+  \nameparts{#1}%
+  \ifCJKstr{\namepartfamily\namepartgiven}{%
+    \usebibmacro{name:japanese-full}%
+                {\namepartfamily}%
+                {\namepartgiven}%
+                {\namepartprefix}%
+                {\namepartsuffix}%
+  }{%
+    \ifgiveninits
+      {\usebibmacro{name:given-family}%
+                  {\namepartfamily}%
+                  {\namepartgiveni}%
+                  {\namepartprefix}%
+                  {\namepartsuffix}}%
+      {\usebibmacro{name:given-family}%
+                  {\namepartfamily}%
+                  {\namepartgiven}%
+                  {\namepartprefix}%
+                  {\namepartsuffix}}%
+  }%
+  \usebibmacro{name:andothers}}
+
+\DeclareNameFormat{family-given}{%
+  \nameparts{#1}%
+  \ifCJKstr{\namepartfamily\namepartgiven}{%
+    \usebibmacro{name:japanese-full}%
+                {\namepartfamily}%
+                {\namepartgiven}%
+                {\namepartprefix}%
+                {\namepartsuffix}%
+  }{%
+    \ifgiveninits
+      {\usebibmacro{name:family-given}%
+                  {\namepartfamily}%
+                  {\namepartgiveni}%
+                  {\namepartprefix}%
+                  {\namepartsuffix}}%
+      {\usebibmacro{name:family-given}%
+                  {\namepartfamily}%
+                  {\namepartgiven}%
+                  {\namepartprefix}%
+                  {\namepartsuffix}}%
+  }%
+  \usebibmacro{name:andothers}}
+
+\DeclareNameFormat{family-given/given-family}{%
+  \nameparts{#1}%
+  \ifCJKstr{\namepartfamily\namepartgiven}{%
+    \usebibmacro{name:japanese-full}%
+                {\namepartfamily}%
+                {\namepartgiven}%
+                {\namepartprefix}%
+                {\namepartsuffix}%
+  }{%
+    \ifnumequal{\value{listcount}}{1}
+      {\ifgiveninits
+        {\usebibmacro{name:family-given}%
+                    {\namepartfamily}%
+                    {\namepartgiveni}%
+                    {\namepartprefix}%
+                    {\namepartsuffix}}%
+        {\usebibmacro{name:family-given}%
+                    {\namepartfamily}%
+                    {\namepartgiven}%
+                    {\namepartprefix}%
+                    {\namepartsuffix}}}
+      {\ifgiveninits
+        {\usebibmacro{name:given-family}%
+                    {\namepartfamily}%
+                    {\namepartgiveni}%
+                    {\namepartprefix}%
+                    {\namepartsuffix}}%
+        {\usebibmacro{name:given-family}%
+                    {\namepartfamily}%
+                    {\namepartgiven}%
+                    {\namepartprefix}%
+                    {\namepartsuffix}}}%
+  }%
+  \usebibmacro{name:andothers}}
+
+\DeclareNameFormat{labelname}{%
+  \nameparts{#1}%
+  \ifCJKstr{\namepartfamily\namepartgiven}{%
+    \ifcase\value{uniquename}%
+        \usebibmacro{name:japanese-last}%
+                    {\namepartfamily}%
+                    {\namepartgiven}%
+                    {\namepartprefix}%
+                    {\namepartsuffix}%
+    \or
+        \usebibmacro{name:japanese-full}%
+                    {\namepartfamily}%
+                    {\namepartgiven}%
+                    {\namepartprefix}%
+                    {\namepartsuffix}%
+    \or
+        \usebibmacro{name:japanese-full}%
+                    {\namepartfamily}%
+                    {\namepartgiven}%
+                    {\namepartprefix}%
+                    {\namepartsuffix}%
+    \fi
+  }{%
+    \ifcase\value{uniquename}%
+        \usebibmacro{name:family}%
+                    {\namepartfamily}%
+                    {\namepartgiven}%
+                    {\namepartprefix}%
+                    {\namepartsuffix}%
+    \or
+        \ifgiveninits
+          {\usebibmacro{name:given-family}%
+                      {\namepartfamily}%
+                      {\namepartgiveni}%
+                      {\namepartprefix}%
+                      {\namepartsuffix}}%
+          {\usebibmacro{name:given-family}%
+                      {\namepartfamily}%
+                      {\namepartgiven}%
+                      {\namepartprefix}%
+                      {\namepartsuffix}}%
+    \or
+        \usebibmacro{name:given-family}%
+                    {\namepartfamily}%
+                    {\namepartgiven}%
+                    {\namepartprefix}%
+                    {\namepartsuffix}%
+    \fi
+  }%
+  \usebibmacro{name:andothers}}
 
 \newrobustcmd*{\mkbibcbrackets}[1]{%
   \begingroup
